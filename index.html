@@ -1,0 +1,992 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thấu Hiểu Sức Khỏe – Blog Dark</title>
+  <meta name="description" content="Blog sức khỏe hiện đại: lý do thấu hiểu sức khỏe, giấc ngủ, nước uống, khảo sát, thống kê chuyên nghiệp.">
+  <style>
+    :root{
+      --bg:#0b0c0f; --panel:#12141a; --muted:#181b22; --line:#232633;
+      --text:#e9ecf1; --sub:#a7afbf;
+      --brand:#00e5ff; --brand2:#1de9b6;
+      --ok:#1de9b6; --warn:#ffd166; --bad:#ff6b6b;
+      --shadow: 0 10px 30px rgba(0,0,0,.5); --radius: 14px;
+    }
+    *{box-sizing:border-box} html,body{margin:0;padding:0}
+    body{background:var(--bg);color:var(--text);font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Helvetica Neue", Noto Sans, sans-serif;scroll-behavior:smooth}
+    a{color:var(--brand);text-decoration:none} a:hover{text-decoration:underline}
+    img{max-width:100%;display:block;border-radius:12px}
+    .container{max-width:1100px;margin:0 auto;padding:0 20px}
+
+    /* Header */
+    header.site{position:sticky;top:0;z-index:50;background:rgba(11,12,15,.75);backdrop-filter: blur(10px);border-bottom:1px solid var(--line)}
+    .nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:800}
+    .logo{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--brand),var(--brand2));box-shadow:0 8px 24px rgba(0,229,255,.25)}
+    .menu{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+    .menu a{padding:8px 10px;border-radius:10px;color:var(--text);font-weight:600}
+    .menu a:hover{background:var(--muted)}
+    .cta{padding:10px 14px;border-radius:12px;background:linear-gradient(90deg,var(--brand),var(--brand2));color:#001015;font-weight:800;box-shadow:0 8px 24px rgba(0,229,255,.25)}
+
+    /* Hero */
+    .hero{position:relative}
+    .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center;padding:56px 0 26px 0}
+    .hero h1{font-size:44px;line-height:1.1;margin:0 0 12px;font-weight:900}
+    .hero p{color:var(--sub);font-size:18px;margin:0 0 18px}
+    .hero .actions{display:flex;gap:12px;flex-wrap:wrap}
+    .btn{border:1px solid var(--line);padding:12px 16px;border-radius:12px;background:var(--panel);color:var(--text);font-weight:700;box-shadow:var(--shadow)}
+    .btn--primary{background:linear-gradient(90deg,var(--brand),var(--brand2));color:#001015;border:none}
+    .hero .art{background:linear-gradient(135deg,#0e1116,#0b1418);border:1px solid var(--line);border-radius:16px;padding:10px;box-shadow:var(--shadow)}
+
+    /* Sections */
+    section{padding:56px 0;border-top:1px dashed var(--line)}
+    section h2{font-size:28px;margin:0 0 12px}
+    section p.lead{color:var(--sub);margin:0 0 22px}
+
+    .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+
+    /* Tables & tools */
+    table{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+    th,td{padding:12px;text-align:center;border-bottom:1px solid var(--line)}
+    th{background:#151823;color:var(--brand)}
+    tr:nth-child(even) td{background:#141721}
+    .tool .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    input,select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0f1319;color:var(--text);outline:none}
+    input:focus,select:focus{box-shadow:0 0 0 4px rgba(0,229,255,.25);border-color:var(--brand)}
+    .result{margin-top:10px;font-weight:800;color:var(--ok)}
+
+    /* Posts */
+    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .post h4{margin:8px 0 0}
+    .post p{color:var(--sub);margin:0}
+
+    /* Stats */
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;text-align:center}
+    .stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+    .num{font-size:36px;font-weight:900}
+    .hint{color:var(--sub)}
+
+    /* Reveal */
+    .reveal{opacity:0;transform:translateY(16px);transition:all .7s ease}
+    .reveal.visible{opacity:1;transform:none}
+
+    /* Footer */
+    footer{padding:40px 0;border-top:1px solid var(--line);color:var(--sub)}
+
+    /* Responsive */
+    @media (max-width: 960px){
+      .hero .wrap{grid-template-columns:1fr;gap:20px}
+      .grid-3,.cards,.tool .row,.stats{grid-template-columns:1fr}
+      .menu{display:none}
+    }
+  </style>
+
+<style>
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    background-color: #000;
+    color: #f0f0f0;
+    line-height: 1.6;
+}
+h1, h2, h3, h4, h5, h6 {
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    color: #00ffae;
+}
+a {
+    color: #00ffae;
+    text-decoration: none;
+}
+a:hover {
+    text-decoration: underline;
+}
+/* Navbar */
+nav {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%;
+    background: rgba(0, 0, 0, 0.9);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 30px;
+    z-index: 1000;
+    border-bottom: 1px solid #00ffae;
+}
+nav .logo {
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    color: #00ffae;
+}
+nav ul {
+    list-style: none;
+    display: flex;
+    gap: 20px;
+    margin: 0;
+    padding: 0;
+}
+nav ul li a {
+    color: #f0f0f0;
+    transition: color 0.3s;
+}
+nav ul li a:hover {
+    color: #00ffae;
+}
+/* Popup câu hỏi */
+#question-popup {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+    opacity: 0;
+    transform: scale(1.05);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+}
+#question-popup.show {
+    opacity: 1;
+    transform: scale(1);
+}
+#question-popup.hide {
+    opacity: 0;
+    transform: scale(0.9);
+}
+#popup-content {
+    background: #111;
+    padding: 30px 40px;
+    border-radius: 12px;
+    text-align: center;
+    max-width: 90%;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+#popup-content h2 {
+    margin-bottom: 20px;
+}
+.popup-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+}
+.popup-buttons button {
+    padding: 10px 20px;
+    font-size: 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    color: #fff;
+    transition: transform 0.2s ease, background-color 0.3s ease;
+}
+.popup-buttons button:hover {
+    transform: scale(1.05);
+}
+.btn-yes { background-color: #00c853; }
+.btn-yes:hover { background-color: #00e676; }
+.btn-no { background-color: #d50000; }
+.btn-no:hover { background-color: #ff1744; }
+#popup-response {
+    margin-top: 20px;
+    font-size: 18px;
+    font-weight: bold;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+#popup-response.show {
+    opacity: 1;
+}
+/* Popup Zalo */
+#zalo-popup {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(0,0,0,0.6);
+    z-index: 1500;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+}
+#zalo-popup.show {
+    opacity: 1;
+    pointer-events: auto;
+}
+#zalo-popup .popup-content {
+    background: #000;
+    color: #fff;
+    padding: 30px 40px;
+    font-size: 20px;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    text-align: center;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    line-height: 1.5;
+}
+#zalo-popup strong {
+    font-size: 24px;
+}
+</style>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+.map-iframe-container {
+  position: relative;
+  width: 100%;
+  padding-bottom: 60%; /* Aspect ratio */
+  height: 0;
+  overflow: hidden;
+}
+.map-iframe-container iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+</style>
+
+</head>
+<body>
+
+<!-- Popup câu hỏi -->
+<div id="question-popup">
+    <div id="popup-content">
+        <h2>Bạn có đang gặp vấn đề gì về sức khoẻ không?</h2>
+        <div class="popup-buttons">
+            <button class="btn-yes">Có</button>
+            <button class="btn-no">Không</button>
+        </div>
+        <div id="popup-response"></div>
+    </div>
+</div>
+<!-- Popup Zalo -->
+<div id="zalo-popup">
+    <div class="popup-content">
+        📱 Nếu bạn có câu hỏi gì hoặc thắc mắc thông tin<br>
+        hãy liên hệ Zalo:<br>
+        <strong>0394782569</strong>
+    </div>
+</div>
+
+  <!-- HEADER -->
+  <header class="site">
+    <div class="container nav">
+      <div class="brand"><div class="logo">💧</div><div>Thấu Hiểu Sức Khỏe</div></div>
+      <nav class="menu">
+        <a href="#why">Vì sao?</a>
+        <a href="#sleep"><i class="fas fa-bed" style="color:#00ffae;margin-right:8px;"></i>Giấc ngủ</a>
+        <a href="#water">Nước uống</a>
+        <a href="#checkup">Khảo sát</a>
+        <a href="#news">Bài viết</a>
+        <a href="#stats">Thống kê</a>
+      </nav>
+      <a class="cta" href="#start">Bắt đầu</a>
+    </div>
+  </header>
+
+  <main id="start">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container wrap">
+        <div class="intro reveal">
+          <h1>Hiểu cơ thể để <span style="background:linear-gradient(90deg,var(--brand),var(--brand2));-webkit-background-clip:text;background-clip:text;color:transparent">sống tốt hơn</span></h1>
+          <p>Blog sức khỏe dark mode chuyên nghiệp: lý do thấu hiểu sức khỏe, giấc ngủ bao nhiêu là đủ, bù nước thế nào cho đúng – kèm khảo sát & thống kê tương tác.</p>
+          <div class="actions">
+            <a class="btn btn--primary" href="#why">Khám phá lý do</a>
+            <a class="btn" href="#water">Tính lượng nước</a>
+          </div>
+        </div>
+        <div class="art reveal">
+          <img alt="Ảnh minh họa sức khỏe" src="https://images.unsplash.com/photo-1544776193-352d25ca82cd?q=80&w=1400&auto=format&fit=crop">
+        </div>
+      </div>
+    </section>
+
+    <!-- WHY -->
+    <section id="why">
+      <div class="container">
+        <h2 class="reveal">Tại sao bạn cần thấu hiểu sức khỏe hơn?</h2>
+        <p class="lead reveal">Hiểu tín hiệu cơ thể giúp bạn phòng bệnh sớm, tối ưu năng suất và ra quyết định sống khoa học.</p>
+        <div class="grid-3">
+          <article class="card reveal">
+            <img alt="Phòng ngừa" src="https://images.unsplash.com/photo-1530026405186-ed1f139313f8?q=80&w=1200&auto=format&fit=crop">
+            <h3>Phòng ngừa hơn chữa trị</h3>
+            <p>Phần lớn bệnh mạn tính liên quan lối sống. Theo dõi giấc ngủ, vận động, dinh dưỡng giúp giảm rủi ro dài hạn.</p>
+          </article>
+          <article class="card reveal">
+            <img alt="Năng suất" src="https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=1200&auto=format&fit=crop">
+            <h3>Năng lượng & tập trung</h3>
+            <p>Ngủ đủ và uống đủ nước cải thiện trí nhớ, sự tập trung và tâm trạng – nền tảng của hiệu suất.</p>
+          </article>
+          <article class="card reveal">
+            <img alt="Sống khỏe" src="https://images.unsplash.com/photo-1544145945-f90425340c7e?q=80&w=1200&auto=format&fit=crop">
+            <h3>Sống lâu & chất lượng</h3>
+            <p>Thói quen nhỏ tích lũy thành lợi ích lớn: cân nặng lành mạnh, huyết áp ổn định, miễn dịch vững vàng.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLEEP -->
+    <section id="sleep">
+      <div class="container">
+        <h2 class="reveal">Giấc ngủ & sức khỏe</h2>
+        <p class="lead reveal">Thời lượng ngủ khuyến nghị theo độ tuổi. Hãy xem bạn đang ở đâu và điều chỉnh.</p>
+        <div class="card reveal">
+          <table>
+            <thead><tr><th>Nhóm tuổi</th><th>Thời lượng khuyến nghị</th></tr></thead>
+            <tbody>
+              <tr><td>Sơ sinh (0–3 tháng)</td><td>14–17 giờ/ngày</td></tr>
+              <tr><td>Nhũ nhi (4–12 tháng)</td><td>12–16 giờ/ngày (kể cả ngủ ngày)</td></tr>
+              <tr><td>Trẻ nhỏ (1–2 tuổi)</td><td>11–14 giờ/ngày (kể cả ngủ ngày)</td></tr>
+              <tr><td>Mẫu giáo (3–5 tuổi)</td><td>10–13 giờ/ngày (kể cả ngủ ngày)</td></tr>
+              <tr><td>Thiếu nhi (6–12 tuổi)</td><td>9–12 giờ/đêm</td></tr>
+              <tr><td>Thanh thiếu niên (13–18 tuổi)</td><td>8–10 giờ/đêm</td></tr>
+              <tr><td>Người lớn (18–64 tuổi)</td><td>7–9 giờ/đêm</td></tr>
+              <tr><td>Cao tuổi (≥65 tuổi)</td><td>7–8 giờ/đêm</td></tr>
+            </tbody>
+          </table>
+          <div class="grid-3">
+            <div class="card"><strong>Tránh caffeine muộn</strong><p class="lead">Ngưng cà phê/trà 6–8 giờ trước khi ngủ.</p></div>
+            <div class="card"><strong>Phòng ngủ “tối – mát – yên”</strong><p class="lead">Giảm ánh sáng xanh 1 giờ trước khi ngủ.</p></div>
+            <div class="card"><strong>Điều độ lịch sinh hoạt</strong><p class="lead">Cố định giờ ngủ – thức kể cả cuối tuần.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WATER -->
+    <section id="water">
+      <div class="container">
+        <h2 class="reveal">Nước uống mỗi ngày</h2>
+        <p class="lead reveal">Ước tính cá nhân hoá theo cân nặng & mức vận động. Uống rải đều trong ngày để hấp thu tốt hơn.</p>
+        <div class="card reveal tool">
+          <div class="row">
+            <div><label for="w">Cân nặng (kg)</label><input id="w" type="number" min="20" max="200" value="60"></div>
+            <div><label for="m">Phút vận động/đổ mồ hôi</label><input id="m" type="number" min="0" max="300" value="30"></div>
+          </div>
+          <label style="display:flex;gap:10px;align-items:center;margin-top:10px">
+            <input id="hot" type="checkbox"> Sống nơi nóng ẩm/ăn mặn (tăng ~250 ml)
+          </label>
+          <button id="calc" class="btn btn--primary" style="margin-top:12px;width:100%;max-width:260px">Tính ngay</button>
+          <div id="waterResult" class="result"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHECKUP -->
+    <section id="checkup">
+      <div class="container">
+        <h2 class="reveal">Khảo sát tự đánh giá giấc ngủ</h2>
+        <p class="lead reveal">Trả lời nhanh 4 câu hỏi để ước tính chất lượng giấc ngủ hiện tại.</p>
+        <div class="card reveal tool">
+          <div class="row">
+            <div>
+              <label>Bạn ngủ trung bình mỗi đêm?</label>
+              <select id="q1">
+                <option value="bad">&lt; 6 giờ</option>
+                <option value="ok">6–8 giờ</option>
+                <option value="good">&gt; 8 giờ</option>
+              </select>
+            </div>
+            <div>
+              <label>Bạn có hay tỉnh giấc giữa đêm?</label>
+              <select id="q2">
+                <option value="bad">Thường xuyên</option>
+                <option value="ok">Thỉnh thoảng</option>
+                <option value="good">Hầu như không</option>
+              </select>
+            </div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <div>
+              <label>Cảm giác khi thức dậy?</label>
+              <select id="q3">
+                <option value="bad">Mệt mỏi</option>
+                <option value="ok">Bình thường</option>
+                <option value="good">Sảng khoái</option>
+              </select>
+            </div>
+            <div>
+              <label>Thiết bị trước giờ ngủ</label>
+              <select id="q4">
+                <option value="bad">&gt; 1 giờ dùng màn hình</option>
+                <option value="ok">~30–60 phút</option>
+                <option value="good">&lt; 30 phút</option>
+              </select>
+            </div>
+          </div>
+          <button id="eval" class="btn" style="margin-top:12px;width:100%;max-width:260px">Xem kết quả</button>
+          <div id="sleepResult" class="result"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEWS -->
+    <section id="news">
+      <div class="container">
+        <h2 class="reveal">Bài viết & nguồn tham khảo</h2>
+        <p class="lead reveal">Một số nguồn phổ biến để bạn đọc sâu hơn về sức khỏe và lối sống lành mạnh.</p>
+        <div class="cards">
+          <article class="card post reveal">
+            <img alt="News" src="https://images.unsplash.com/photo-1551836022-4c4c79ecde51?q=80&w=1200&auto=format&fit=crop">
+            <h4><a href="https://suckhoedoisong.vn/" target="_blank" rel="noopener">Sức khỏe & Đời sống</a></h4>
+            <p>Bản tin sức khỏe chính thống; cập nhật kiến thức y khoa cho cộng đồng.</p>
+            <a href="https://suckhoedoisong.vn/" target="_blank" rel="noopener">Đọc thêm →</a>
+          </article>
+          <article class="card post reveal">
+            <img alt="Sleep" src="https://images.unsplash.com/photo-1511295742362-92c96b78f77b?q=80&w=1200&auto=format&fit=crop">
+            <h4><a href="https://vnexpress.net/suc-khoe" target="_blank" rel="noopener">VnExpress – Sức khỏe</a></h4>
+            <p>Tin tức, lời khuyên sức khỏe, dinh dưỡng, tâm lý, thể chất.</p>
+            <a href="https://vnexpress.net/suc-khoe" target="_blank" rel="noopener">Đọc thêm →</a>
+          </article>
+          <article class="card post reveal">
+            <img alt="Hydration" src="https://images.unsplash.com/photo-1523365280197-f1783db9fe62?q=80&w=1200&auto=format&fit=crop">
+            <h4><a href="https://thanhnien.vn/suc-khoe" target="_blank" rel="noopener">Thanh Niên – Sức khỏe</a></h4>
+            <p>Chuyên mục sức khỏe: bài viết, tư vấn và nghiên cứu mới.</p>
+            <a href="https://thanhnien.vn/suc-khoe" target="_blank" rel="noopener">Đọc thêm →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATS -->
+    <section id="stats">
+      <div class="container">
+        <h2 class="reveal">Thống kê chuyên nghiệp</h2>
+        <p class="lead reveal">Số liệu minh họa (demo) kèm hiệu ứng đếm số.</p>
+        <div class="stats">
+          <div class="stat reveal">
+            <div class="num counter" data-target="85">0</div>
+            <div class="hint">% người trưởng thành ngủ đủ</div>
+          </div>
+          <div class="stat reveal">
+            <div class="num counter" data-target="2.5">0</div>
+            <div class="hint">Lít nước trung bình/ngày</div>
+          </div>
+          <div class="stat reveal">
+            <div class="num counter" data-target="120">0</div>
+            <div class="hint">Bài viết đã tuyển chọn</div>
+          </div>
+          <div class="stat reveal">
+            <div class="num counter" data-target="500">0</div>
+            <div class="hint">Lượt làm khảo sát</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      © By Duc Phuc • Blog “Thấu Hiểu Sức Khỏe”. Nội dung mang tính tham khảo, không thay thế tư vấn y tế
+    </div>
+  </footer>
+<div class="map-iframe-container"><iframe src="demo_v8_map_realtime.html"></iframe></div>
+
+  <script>
+    // Reveal on view
+    const revealEls = document.querySelectorAll('.reveal');
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target);} });
+    },{threshold:.15});
+    revealEls.forEach(el=>io.observe(el));
+
+    // Water calculator
+    function clamp(n,min,max){n = Number(n);return Math.max(min, Math.min(max, isFinite(n)?n:min));}
+    document.getElementById('calc').addEventListener('click',()=>{
+      const w = clamp(document.getElementById('w').value, 20, 200);
+      const m = clamp(document.getElementById('m').value, 0, 300);
+      const hot = document.getElementById('hot').checked ? 250 : 0;
+      const base = w * 35;  // ml/kg
+      const extra = m * 12; // ml/phút vận động
+      const totalMl = Math.round(base + extra + hot);
+      const totalL = (totalMl/1000).toFixed(2);
+      const cups = Math.round(totalMl/250);
+      document.getElementById('waterResult').innerHTML = `≈ <strong>${totalL} L/ngày</strong> (${totalMl} ml) • ~${cups} cốc 250 ml`;
+    });
+
+    // Sleep self-check
+    document.getElementById('eval').addEventListener('click',()=>{
+      const map = {bad:-1, ok:0, good:1};
+      const score = map[document.getElementById('q1').value]
+                   + map[document.getElementById('q2').value]
+                   + map[document.getElementById('q3').value]
+                   + map[document.getElementById('q4').value];
+      let text='';
+      if(score <= -1) text='Chất lượng giấc ngủ CHƯA TỐT. Hãy ưu tiên ngủ đủ, giảm thiết bị trước giờ ngủ và tối ưu môi trường ngủ.';
+      else if(score <= 1) text='Giấc ngủ TRUNG BÌNH. Bạn đang đi đúng hướng, thử cố định giờ ngủ – thức và hạn chế caffeine muộn.';
+      else text='Giấc ngủ TỐT. Tiếp tục duy trì thói quen hiện tại!';
+      document.getElementById('sleepResult').textContent = text;
+    });
+
+    // Stats counter when in view
+    const counters = document.querySelectorAll('.counter');
+    const io2 = new IntersectionObserver((entries)=>{
+      entries.forEach(entry=>{
+        if(entry.isIntersecting){
+          const el = entry.target;
+          const target = parseFloat(el.getAttribute('data-target'));
+          let current = 0;
+          const step = target/120;
+          const tick = () => {
+            current += step;
+            if(current >= target){ el.textContent = target; }
+            else { el.textContent = (Math.round(current*10)/10).toString().replace(/\.0$/,''); requestAnimationFrame(tick); }
+          };
+          requestAnimationFrame(tick);
+          io2.unobserve(el);
+        }
+      })
+    },{threshold:.5});
+    counters.forEach(c=>io2.observe(c));
+  </script>
+
+<script>
+const questionPopup = document.getElementById('question-popup');
+const zaloPopup = document.getElementById('zalo-popup');
+const response = document.getElementById('popup-response');
+
+window.addEventListener('load', () => {
+    questionPopup.classList.add('show');
+});
+
+document.querySelector('.btn-yes').addEventListener('click', () => {
+    response.textContent = "Vậy là bạn đã tìm đúng trang web rồi đó";
+    response.classList.add('show');
+    closeQuestionPopup();
+});
+document.querySelector('.btn-no').addEventListener('click', () => {
+    response.textContent = "Kệ bạn";
+    response.classList.add('show');
+    closeQuestionPopup();
+});
+
+function closeQuestionPopup(){
+    setTimeout(() => {
+        questionPopup.classList.remove('show');
+        questionPopup.classList.add('hide');
+        setTimeout(() => {
+            questionPopup.style.display = 'none';
+            showZaloPopup();
+        }, 500);
+    }, 4000);
+}
+
+function showZaloPopup(){
+    zaloPopup.classList.add('show');
+    setTimeout(() => {
+        zaloPopup.classList.remove('show');
+    }, 3000);
+}
+</script>
+
+
+<!-- ============ BLOG SỨC KHỎE TOÀN DIỆN ============ -->
+<section id="overview" style="padding:80px 20px; background:#0a0a0a; color:#eee;">
+  <div style="max-width:1100px;margin:0 auto;">
+    <h2 style="margin-top:0;font-size:32px;color:#00ffae;"><i class="fas fa-heartbeat" style="color:#00ffae;margin-right:8px;"></i>Tại sao cần thấu hiểu sức khoẻ?</h2>
+    <p>Hiểu sức khoẻ toàn diện giúp bạn chủ động phòng bệnh, tối ưu hiệu suất học tập/làm việc, và bảo vệ gia đình trước các rủi ro từ giấc ngủ kém, ô nhiễm không khí, thực phẩm không an toàn, và thói quen thiếu vận động.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:24px;">
+      <div style="background:#111;border:1px solid #1f1f1f;border-radius:12px;padding:16px;">
+        <div style="font-size:42px;">🛌</div>
+        <strong><i class="fas fa-bed" style="color:#00ffae;margin-right:8px;"></i>Giấc ngủ</strong><br><small>Cân bằng nội tiết, phục hồi não bộ.</small>
+      </div>
+      <div style="background:#111;border:1px solid #1f1f1f;border-radius:12px;padding:16px;">
+        <div style="font-size:42px;">🌫️</div>
+        <strong><i class="fas fa-wind" style="color:#00ffae;margin-right:8px;"></i>Không khí & Môi trường</strong><br><small>Tác động tới hô hấp & tim mạch.</small>
+      </div>
+      <div style="background:#111;border:1px solid #1f1f1f;border-radius:12px;padding:16px;">
+        <div style="font-size:42px;">🥗</div>
+        <strong><i class="fas fa-utensils" style="color:#00ffae;margin-right:8px;"></i>An toàn thực phẩm</strong><br><small>Giảm rủi ro ngộ độc & bệnh mạn tính.</small>
+      </div>
+      <div style="background:#111;border:1px solid #1f1f1f;border-radius:12px;padding:16px;">
+        <div style="font-size:42px;">🏃</div>
+        <strong>Vận động & Thói quen</strong><br><small>Tăng sức bền, cải thiện tâm trạng.</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GIẤC NGỦ -->
+<section id="sleep" style="padding:70px 20px;background:#111;color:#eee;">
+  <div style="max-width:1100px;margin:0 auto;">
+    <h2 style="font-size:28px;color:#00ffae;"><i class="fas fa-bed" style="color:#00ffae;margin-right:8px;"></i>Giấc ngủ</h2>
+    <div style="display:grid;grid-template-columns:1fr;gap:16px;">
+      <p>Giấc ngủ chất lượng giúp cải thiện trí nhớ, tâm trạng, và miễn dịch. Mẹo nhanh: giữ giờ ngủ cố định, giảm ánh sáng xanh 60 phút trước khi ngủ, tránh caffeine sau 15:00, tối ưu không gian ngủ yên tĩnh & mát (~18–22°C).</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;">
+        <div style="background:#0b0b0b;border:1px solid #1e1e1e;border-radius:12px;padding:16px;">
+          <strong>Bài báo tham khảo</strong>
+          <ul style="margin:8px 0 0 16px;">
+            <li><a target="_blank" href="https://www.who.int/health-topics/sleep">WHO – Sleep health</a></li>
+            <li><a target="_blank" href="https://www.nih.gov/news-events/nih-research-matters?keys=sleep">NIH – Research matters (sleep)</a></li>
+            <li><a target="_blank" href="https://www.sleepfoundation.org/">Sleep Foundation</a></li>
+          </ul>
+        </div>
+        <div style="background:#0b0b0b;border:1px solid #1e1e1e;border-radius:12px;padding:16px;text-align:center;">
+          <svg width="220" height="120" viewBox="0 0 220 120" role="img" aria-label="Sleep illustration">
+            <rect x="0" y="0" width="220" height="120" fill="#0f0f0f" rx="10"></rect>
+            <circle cx="60" cy="60" r="28" fill="#1c1c1c"></circle>
+            <text x="120" y="70" fill="#00ffae" font-size="22">Z z z…</text>
+          </svg>
+          <div style="font-size:12px;color:#aaa;margin-top:8px;">Minh hoạ giấc ngủ</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- KHÔNG KHÍ & MÔI TRƯỜNG -->
+<section id="air" style="padding:70px 20px;background:#0f0f0f;color:#eee;">
+  <div style="max-width:1100px;margin:0 auto;">
+    <h2 style="font-size:28px;color:#00ffae;"><i class="fas fa-wind" style="color:#00ffae;margin-right:8px;"></i>Không khí & Môi trường</h2>
+    <p>Chất lượng không khí (đặc biệt là PM2.5) có liên quan đến bệnh hô hấp, tim mạch. Bảng dưới đây hiển thị dữ liệu minh hoạ và có thể tự động lấy số liệu mới qua OpenAQ (nếu trình duyệt cho phép).</p>
+    <div style="display:grid;grid-template-columns:1fr;gap:16px;">
+      <div style="overflow:auto;border:1px solid #1e1e1e;border-radius:12px;">
+        <table style="width:100%;border-collapse:collapse;min-width:520px;">
+          <thead style="background:#111;">
+            <tr>
+              <th style="padding:12px;border-bottom:1px solid #1e1e1e;text-align:left;">Khu vực</th>
+              <th style="padding:12px;border-bottom:1px solid #1e1e1e;text-align:left;">Chỉ số</th>
+              <th style="padding:12px;border-bottom:1px solid #1e1e1e;text-align:left;">Giá trị</th>
+              <th style="padding:12px;border-bottom:1px solid #1e1e1e;text-align:left;">Nguồn</th>
+            </tr>
+          </thead>
+          <tbody id="air-table">
+            <tr>
+              <td style="padding:10px;border-bottom:1px solid #1e1e1e;">Hà Nội (minh hoạ)</td>
+              <td style="padding:10px;border-bottom:1px solid #1e1e1e;">PM2.5 (µg/m³)</td>
+              <td style="padding:10px;border-bottom:1px solid #1e1e1e;">—</td>
+              <td style="padding:10px;border-bottom:1px solid #1e1e1e;"><a target="_blank" href="https://openaq.org/">OpenAQ</a></td>
+            </tr>
+            <tr>
+              <td style="padding:10px;border-bottom:1px solid #1e1e1e;">Một số thành phố thế giới (minh hoạ)</td>
+              <td style="padding:10px;border-bottom:1px solid #1e1e1e;">PM2.5 trung bình (µg/m³)</td>
+              <td style="padding:10px;border-bottom:1px solid #1e1e1e;">—</td>
+              <td style="padding:10px;border-bottom:1px solid #1e1e1e;"><a target="_blank" href="https://openaq.org/">OpenAQ</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+<div style="margin-top:30px;padding:16px;background:#0b0b0b;border:1px solid #1e1e1e;border-radius:12px;">
+  <h3 style="color:#00ffae;margin-top:0;"><i class="fas fa-chart-bar" style="margin-right:8px;"></i>Biểu đồ so sánh PM2.5</h3>
+  <div style="overflow-x:auto;"><canvas id="aqiChart" style="min-width:780px;height:320px;"></canvas></div>
+  <div style="margin-top:20px;">
+    <input type="text" id="cityInput" placeholder="Nhập tên thành phố (ví dụ: Seoul, Madrid…)" style="padding:8px;border-radius:6px;border:1px solid #333;background:#111;color:#eee;">
+    <button id="addCityBtn" style="padding:8px 12px;background:#00ffae;border:none;border-radius:6px;color:#000;cursor:pointer;margin-left:8px;">Thêm</button>
+  </div>
+</div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;">
+        <div style="background:#0b0b0b;border:1px solid #1e1e1e;border-radius:12px;padding:16px;">
+          <strong>Bài báo tham khảo</strong>
+          <ul style="margin:8px 0 0 16px;">
+            <li><a target="_blank" href="https://www.who.int/health-topics/air-pollution">WHO – Air pollution</a></li>
+            <li><a target="_blank" href="https://openaq.org/">OpenAQ – Open air quality data</a></li>
+            <li><a target="_blank" href="https://www.iqair.com/world-air-quality-report">IQAir – World Air Quality Report</a></li>
+          </ul>
+        </div>
+        <div style="background:#0b0b0b;border:1px solid #1e1e1e;border-radius:12px;padding:16px;text-align:center;">
+          <svg width="220" height="120" viewBox="0 0 220 120" role="img" aria-label="Air quality illustration">
+            <rect x="0" y="0" width="220" height="120" fill="#0f0f0f" rx="10"></rect>
+            <circle cx="60" cy="60" r="26" fill="#1c1c1c"></circle>
+            <rect x="110" y="40" width="80" height="40" fill="#1c1c1c" rx="8"></rect>
+            <text x="120" y="66" fill="#00ffae" font-size="14">AQI</text>
+          </svg>
+          <div style="font-size:12px;color:#aaa;margin-top:8px;">Minh hoạ chất lượng không khí</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AN TOÀN THỰC PHẨM -->
+<section id="food" style="padding:70px 20px;background:#111;color:#eee;">
+  <div style="max-width:1100px;margin:0 auto;">
+    <h2 style="font-size:28px;color:#00ffae;"><i class="fas fa-utensils" style="color:#00ffae;margin-right:8px;"></i>An toàn thực phẩm</h2>
+    <p>Chọn và bảo quản thực phẩm an toàn giúp phòng ngừa ngộ độc cấp và các bệnh mạn tính do hóa chất, vi sinh. Ưu tiên nguồn gốc rõ ràng, nấu chín kỹ, tách sống – chín, và bảo quản lạnh đúng cách.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;">
+      <div style="background:#0b0b0b;border:1px solid #1e1e1e;border-radius:12px;padding:16px;">
+        <strong>Bài báo & Hướng dẫn</strong>
+        <ul style="margin:8px 0 0 16px;">
+          <li><a target="_blank" href="https://www.who.int/initiatives/food-safety">WHO – Food safety</a></li>
+          <li><a target="_blank" href="https://www.cdc.gov/foodsafety/">CDC – Food Safety</a></li>
+          <li><a target="_blank" href="https://www.efsa.europa.eu/en/topics/topic/food-safety">EFSA – Food safety</a></li>
+        </ul>
+      </div>
+      <div style="background:#0b0b0b;border:1px solid #1e1e1e;border-radius:12px;padding:16px;text-align:center;">
+        <svg width="220" height="120" viewBox="0 0 220 120" role="img" aria-label="Food safety illustration">
+          <rect x="0" y="0" width="220" height="120" fill="#0f0f0f" rx="10"></rect>
+          <rect x="30" y="30" width="60" height="60" fill="#1c1c1c" rx="8"></rect>
+          <circle cx="140" cy="60" r="26" fill="#1c1c1c"></circle>
+          <text x="120" y="66" fill="#00ffae" font-size="14">SAFE</text>
+        </svg>
+        <div style="font-size:12px;color:#aaa;margin-top:8px;">Minh hoạ an toàn thực phẩm</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LỜI KHUYÊN TỔNG HỢP -->
+<section id="tips" style="padding:70px 20px;background:#0f0f0f;color:#eee;">
+  <div style="max-width:1100px;margin:0 auto;">
+    <h2 style="font-size:28px;color:#00ffae;"><i class="fas fa-lightbulb" style="color:#00ffae;margin-right:8px;"></i>Lời khuyên tổng hợp</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;">
+      <div style="background:#0b0b0b;border:1px solid #1e1e1e;border-radius:12px;padding:16px;">
+        <strong>1) Ngủ đủ & đều</strong>
+        <p style="margin:8px 0 0;">Cố định giờ đi ngủ – thức dậy; 7–9 giờ mỗi đêm cho người trưởng thành.</p>
+      </div>
+      <div style="background:#0b0b0b;border:1px solid #1e1e1e;border-radius:12px;padding:16px;">
+        <strong>2) Theo dõi chất lượng không khí</strong>
+        <p style="margin:8px 0 0;">Kiểm tra AQI, đóng cửa – bật lọc khi AQI cao; đeo khẩu trang đạt chuẩn khi ra ngoài.</p>
+      </div>
+      <div style="background:#0b0b0b;border:1px solid #1e1e1e;border-radius:12px;padding:16px;">
+        <strong>3) Ăn uống an toàn</strong>
+        <p style="margin:8px 0 0;">Rửa tay – rửa thực phẩm kỹ; tách sống – chín; tránh để ở nhiệt độ nguy hiểm 5–60°C.</p>
+      </div>
+      <div style="background:#0b0b0b;border:1px solid #1e1e1e;border-radius:12px;padding:16px;">
+        <strong>4) Vận động đều đặn</strong>
+        <p style="margin:8px 0 0;">Ít nhất 150 phút/tuần cường độ vừa; kết hợp bài tập sức mạnh 2 ngày/tuần.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<script>
+(async function(){
+  const airTable = document.getElementById('air-table');
+  if(!airTable) return;
+  const fmt = (v)=> (v==null? '—' : Number(v).toFixed(1));
+  // 3.1 Hanoi PM2.5
+  try {
+    const resHN = await fetch('https://api.openaq.org/v2/latest?city=Hanoi&country=VN&parameter=pm25');
+    const dataHN = await resHN.json();
+    let valHN = null;
+    if (dataHN && dataHN.results && dataHN.results.length > 0) {
+      const measurements = dataHN.results[0].measurements || [];
+      const pm = measurements.find(m => m.parameter === 'pm25');
+      valHN = pm ? pm.value : null;
+    }
+    airTable.rows[0].cells[2].textContent = fmt(valHN);
+  } catch(e){ /* bỏ qua nếu lỗi */ }
+
+  // 3.2 Sample global cities PM2.5 average
+  const cities = [
+    {city:'Delhi', country:'IN'},
+    {city:'London', country:'GB'},
+    {city:'New York', country:'US'},
+    {city:'Tokyo', country:'JP'}
+  ];
+  let values = [];
+  for(const c of cities){
+    try {
+      const res = await fetch(`https://api.openaq.org/v2/latest?city=${encodeURIComponent(c.city)}&country=${c.country}&parameter=pm25`);
+      const d = await res.json();
+      if(d && d.results && d.results.length>0){
+        const pm = (d.results[0].measurements||[]).find(m=>m.parameter==='pm25');
+        if(pm && typeof pm.value === 'number') values.push(pm.value);
+      }
+    } catch(e){}
+  }
+  const avg = values.length ? (values.reduce((a,b)=>a+b,0)/values.length) : null;
+  airTable.rows[1].cells[2].textContent = fmt(avg);
+})();
+</script>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+(function(){
+  const airTable = document.getElementById('air-table');
+  const ctx = document.getElementById('aqiChart').getContext('2d');
+
+  // ===== Helpers =====
+  const fmt = v => (v==null ? '—' : Number(v).toFixed(1));
+  const codeToFlag = (code) => {
+    if(!code) return '';
+    return code.toUpperCase().replace(/./g, c => String.fromCodePoint(127397 + c.charCodeAt(0)));
+  };
+
+  // ===== Default cities (name, country code) =====
+  const defaultCities = [
+    {name:'Hanoi', code:'VN'},
+    {name:'Delhi', code:'IN'},
+    {name:'London', code:'GB'},
+    {name:'New York', code:'US'},
+    {name:'Tokyo', code:'JP'},
+    {name:'Paris', code:'FR'},
+    {name:'Bangkok', code:'TH'},
+    {name:'Sydney', code:'AU'},
+    {name:'Mexico City', code:'MX'},
+    {name:'Cairo', code:'EG'},
+    {name:'Beijing', code:'CN'}
+  ];
+
+  // Fallback dataset (offline / API fail) — giá trị minh họa
+  const fallbackMap = {
+    'Hanoi|VN': 45.4,
+    'Delhi|IN': 92.1,
+    'London|GB': 14.5,
+    'New York|US': 12.3,
+    'Tokyo|JP': 18.9,
+    'Paris|FR': 15.0,
+    'Bangkok|TH': 28.2,
+    'Sydney|AU': 7.1,
+    'Mexico City|MX': 22.7,
+    'Cairo|EG': 67.3,
+    'Beijing|CN': 41.8
+  };
+
+  // ===== Fetch functions =====
+  async function fetchPM25(city, country){
+    // prefer using country for specificity
+    try{
+      const url = country
+        ? `https://api.openaq.org/v2/latest?city=${encodeURIComponent(city)}&country=${country}&parameter=pm25`
+        : `https://api.openaq.org/v2/latest?city=${encodeURIComponent(city)}&parameter=pm25`;
+      const res = await fetch(url);
+      const d = await res.json();
+      if(d && d.results && d.results.length > 0){
+        const pm = (d.results[0].measurements||[]).find(m => m.parameter === 'pm25');
+        if(pm && typeof pm.value === 'number') return pm.value;
+      }
+    }catch(e){}
+    return null;
+  }
+
+  async function lookupCountry(city){
+    try{
+      const res = await fetch(`https://api.openaq.org/v2/cities?limit=1&city=${encodeURIComponent(city)}`);
+      const d = await res.json();
+      if(d && d.results && d.results.length>0){
+        return d.results[0].country;
+      }
+    }catch(e){}
+    return null;
+  }
+
+  // ===== Init data =====
+  let labels = defaultCities.map(c => `${codeToFlag(c.code)} ${c.name}`);
+  let rawVals = new Array(defaultCities.length).fill(null);
+
+  // Update table first two predefined rows (Hà Nội + avg global sample)
+  function updateTable(){
+    if(!airTable) return;
+    // Row 0: Hanoi
+    const idxHN = defaultCities.findIndex(c => c.name.toLowerCase() === 'hanoi');
+    const valHN = rawVals[idxHN];
+    if(airTable.rows[0]) airTable.rows[0].cells[2].textContent = fmt(valHN);
+    // Row 1: average of other four original global cities (Delhi, London, New York, Tokyo)
+    const keys = ['Delhi','London','New York','Tokyo'].map(n=>n.toLowerCase());
+    const sample = defaultCities.map((c,i)=>({i,c})).filter(x => keys.includes(x.c.name.toLowerCase())).map(x=>rawVals[x.i]).filter(v => v!=null);
+    const avg = sample.length ? (sample.reduce((a,b)=>a+b,0)/sample.length) : null;
+    if(airTable.rows[1]) airTable.rows[1].cells[2].textContent = fmt(avg);
+  }
+
+  function addRowToTable(city, code, value){
+    const row = airTable.insertRow();
+    row.insertCell(0).textContent = `${city}`;
+    row.insertCell(1).textContent = 'PM2.5 (µg/m³)';
+    row.insertCell(2).textContent = fmt(value);
+    const linkCell = row.insertCell(3);
+    const a = document.createElement('a');
+    a.href = 'https://openaq.org/';
+    a.target = '_blank';
+    a.textContent = 'OpenAQ';
+    linkCell.appendChild(a);
+  }
+
+  // Chart setup
+  const chart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'PM2.5 (µg/m³)',
+        data: rawVals,
+        backgroundColor: '#00ffae'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { labels: { color: '#eee' } }
+      },
+      scales: {
+        x: { ticks: { color: '#eee' } },
+        y: { ticks: { color: '#eee' } }
+      }
+    }
+  });
+
+  async function init(){
+    // Try to fetch real values
+    let anyNull = false;
+    for(let i=0;i<defaultCities.length;i++){
+      const c = defaultCities[i];
+      const v = await fetchPM25(c.name, c.code);
+      rawVals[i] = v;
+      if(v==null) anyNull = true;
+    }
+    // If any missing -> use fallback for all defaults
+    if(anyNull){
+      rawVals = defaultCities.map(c => fallbackMap[`${c.name}|${c.code}`] ?? null);
+    }
+    updateTable();
+    chart.data.datasets[0].data = rawVals;
+    chart.update();
+  }
+
+  // Add-city logic (no country input; detect automatically)
+  document.getElementById('addCityBtn').addEventListener('click', async ()=>{
+    const city = (document.getElementById('cityInput').value || '').trim();
+    if(!city) return;
+    // find country code
+    let code = await lookupCountry(city);
+    // if not found, try to reuse fallback by guessing from known list
+    if(!code){
+      // naive guess map for some popular cities
+      const guess = {
+        'seoul':'KR','madrid':'ES','rome':'IT','berlin':'DE','moscow':'RU','singapore':'SG','hong kong':'HK','jakarta':'ID','los angeles':'US','san francisco':'US',
+        'ho chi minh city':'VN','saigon':'VN','taipei':'TW','kuala lumpur':'MY','hanoi':'VN','beijing':'CN','shanghai':'CN'
+      };
+      code = guess[city.toLowerCase()] || null;
+    }
+    // fetch value or fallback
+    let value = await fetchPM25(city, code);
+    if(value == null){
+      // try fallback if city exists in our fallback map
+      const key = `${city}|${code||''}`;
+      value = (fallbackMap[key] != null) ? fallbackMap[key] : null;
+    }
+    // push to chart
+    const label = `${codeToFlag(code||'')} ${city}`.trim();
+    chart.data.labels.push(label);
+    chart.data.datasets[0].data.push(value);
+    chart.update();
+    // Add to table
+    addRowToTable(city, code, value);
+    // clear input
+    document.getElementById('cityInput').value = '';
+  });
+
+  init();
+})();
+</script>
+
+
+</body>
+</html>

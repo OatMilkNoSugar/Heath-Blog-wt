@@ -1,0 +1,491 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Demo v8 – AQI Realtime Map + Dashboard (Leaflet Dark)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Leaflet -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="" crossorigin=""/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="" crossorigin=""></script>
+
+<!-- Chart.js & XLSX & Font Awesome -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+:root{
+  --bg:#121212;
+  --card:#1a1a1a;
+  --muted:#999;
+  --accent:#00ffae;
+  --border:#2a2a2a;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:#eee; font-family: Arial, Helvetica, sans-serif;
+}
+.header{
+  padding:16px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+}
+.header h1{ font-size:20px; margin:0; color:var(--accent); }
+.toolbar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-left:auto; }
+
+.search-box{ position:relative; }
+.search-box input{
+  background:#0f0f0f; color:#eee; border:1px solid var(--border);
+  padding:8px 10px 8px 30px; border-radius:8px; min-width:220px;
+}
+.search-box .fa-search{ position:absolute; left:10px; top:50%; transform:translateY(-50%); color:#777; }
+
+.btn{
+  padding:8px 12px; border:1px solid var(--border); border-radius:8px; background:#0f0f0f; color:#eee; cursor:pointer;
+}
+.btn:hover{ filter:brightness(1.15); }
+.btn-accent{ background:var(--accent); color:#000; border-color:#00d297; }
+.btn-gold{ background:#FFD700; color:#000; }
+.btn-orange{ background:#FF4500; color:#fff; border:none; }
+.btn-purple{ background:#BA55D3; color:#fff; border:none; }
+
+.container{
+  display:grid; grid-template-columns: 1.2fr 1fr; gap:16px; padding:16px;
+}
+.card{ background:var(--card); border:1px solid var(--border); border-radius:14px; overflow:hidden; }
+.card h2{ font-size:16px; margin:0; padding:12px 14px; border-bottom:1px solid var(--border); color:var(--accent); }
+
+#map{ width:100%; height:520px; }
+
+.table-wrap{ padding:10px 14px 16px; overflow:auto; }
+table{ width:100%; border-collapse:collapse; }
+th, td{ padding:10px 8px; border-bottom:1px solid var(--border); text-align:left; }
+tbody tr{ transition: background .25s ease, color .25s ease; }
+tbody tr:hover{ background:#232323; }
+tr.active{ outline:2px solid var(--accent); }
+.highlight{ background:#2a2a2a; border-radius:4px; padding:0 3px; }
+
+.chart-wrap{ height:520px; padding:10px 14px 16px; }
+
+.legend{
+  position:absolute; right:14px; bottom:14px; background:#000000aa; color:#eee; padding:8px 10px; border-radius:10px; border:1px solid var(--border); font-size:12px;
+}
+.legend .row{ display:flex; align-items:center; gap:6px; margin:4px 0; }
+.legend .dot{ width:12px; height:12px; border-radius:50%; display:inline-block; }
+
+/* Spinner */
+#spinner{
+  position:fixed; inset:0; background:#000000cc; display:none; align-items:center; justify-content:center; z-index:9999;
+}
+.spinner-dot{
+  width:12px; height:12px; border-radius:50%; background:var(--accent); margin:6px; display:inline-block; animation: bounce 0.6s infinite alternate;
+}
+.spinner-dot:nth-child(2){ animation-delay: .2s }
+.spinner-dot:nth-child(3){ animation-delay: .4s }
+@keyframes bounce{ from{ transform: translateY(0); opacity:.6 } to{ transform: translateY(-14px); opacity:1 } }
+
+/* Modal chọn khu vực */
+.modal-overlay{
+  position:fixed; inset:0; background:#000000cc; display:none; align-items:center; justify-content:center; z-index:9000;
+}
+.modal{
+  background:#1e1e1e; border:1px solid var(--border); border-radius:12px; padding:18px; width:320px; text-align:center;
+  animation: zoomIn .25s ease forwards;
+}
+@keyframes zoomIn{ from{ transform:scale(.9); opacity:0 } to{ transform:scale(1); opacity:1 } }
+.modal h3{ margin:0 0 10px; color:var(--accent); }
+.modal .grid{ display:grid; grid-template-columns:1fr; gap:8px; }
+.modal .region{ padding:10px; border-radius:10px; cursor:pointer; border:none; font-weight:600; }
+.region-AS{ background:#00ffae; color:#000; }
+.region-EU{ background:#FFD700; color:#000; }
+.region-AM{ background:#FF4500; color:#000; }
+.region-OC{ background:#FFA500; color:#000; }
+.region-AF{ background:#BA55D3; color:#fff; }
+
+/* Pulse marker (css-based, for top polluted city label on map) */
+.pulse{
+  background:rgba(255,69,0,.25);
+  border:2px solid #FF4500;
+  width:18px; height:18px; border-radius:50%;
+  box-shadow:0 0 0 rgba(255,69,0,.6);
+  animation:pulse 1.5s infinite;
+}
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(255,69,0,.6); }
+  70% { box-shadow: 0 0 0 14px rgba(255,69,0,0); }
+  100% { box-shadow: 0 0 0 0 rgba(255,69,0,0); }
+}
+.small-note{ color:#bbb; font-size:12px; padding:0 14px 14px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>AQI Realtime Map + Dashboard</h1>
+  <div class="toolbar">
+    <div class="search-box">
+      <i class="fa fa-search"></i>
+      <input id="searchInput" placeholder="Tìm kiếm thành phố...">
+    </div>
+    <button class="btn btn-accent" id="exportCsvBtn"><i class="fa fa-file-csv"></i> CSV</button>
+    <button class="btn btn-gold" id="exportXlsxBtn"><i class="fa fa-file-excel"></i> Excel</button>
+    <button class="btn btn-orange" id="toggleChartBtn"><i class="fa fa-chart-bar"></i> Đổi biểu đồ</button>
+    <input class="btn" id="cityInput" placeholder="Thêm thành phố mới...">
+    <button class="btn btn-purple" id="addCityBtn"><i class="fa fa-plus"></i> Thêm</button>
+  </div>
+</div>
+
+<div class="container">
+  <div class="card" style="position:relative;">
+    <h2>Bản đồ PM2.5 (Leaflet Dark)</h2>
+    <div id="map"></div>
+    <div class="legend" id="legend">
+      <div class="row"><span class="dot" style="background:#10b981"></span> Tốt (0–12)</div>
+      <div class="row"><span class="dot" style="background:#f59e0b"></span> Trung bình (12–35)</div>
+      <div class="row"><span class="dot" style="background:#fb923c"></span> Kém (35–55)</div>
+      <div class="row"><span class="dot" style="background:#ef4444"></span> Xấu (55–150)</div>
+      <div class="row"><span class="dot" style="background:#a855f7"></span> Rất xấu (150–250)</div>
+      <div class="row"><span class="dot" style="background:#8b5e34"></span> Nguy hại (>250)</div>
+    </div>
+    <div class="small-note">Nguồn dữ liệu ưu tiên: OpenAQ API (fallback offline nếu API không phản hồi).</div>
+  </div>
+
+  <div class="card">
+    <h2>Bảng & Biểu đồ PM2.5</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Thành phố</th><th>Khu vực</th><th>PM2.5</th>
+          </tr>
+        </thead>
+        <tbody id="cityTable"></tbody>
+      </table>
+    </div>
+    <div class="chart-wrap"><canvas id="chart"></canvas></div>
+  </div>
+</div>
+
+<!-- Spinner -->
+<div id="spinner"><div><span class="spinner-dot"></span><span class="spinner-dot"></span><span class="spinner-dot"></span></div></div>
+
+<!-- Modal chọn khu vực -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="regionTitle">
+    <h3 id="regionTitle">Chọn khu vực</h3>
+    <div class="grid">
+      <button class="region region-AS" data-region="AS"><i class="fa fa-globe-asia"></i> Châu Á</button>
+      <button class="region region-EU" data-region="EU"><i class="fa fa-globe-europe"></i> Châu Âu</button>
+      <button class="region region-AM" data-region="AM"><i class="fa fa-globe-americas"></i> Châu Mỹ</button>
+      <button class="region region-OC" data-region="OC"><i class="fa fa-globe"></i> Châu Úc</button>
+      <button class="region region-AF" data-region="AF"><i class="fa fa-globe-africa"></i> Châu Phi</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ====== Constants & Helpers ======
+const REGIONS = {
+  AS:{label:'Châu Á', color:'#00ffae'},
+  EU:{label:'Châu Âu', color:'#FFD700'},
+  AM:{label:'Châu Mỹ', color:'#FF4500'},
+  OC:{label:'Châu Úc', color:'#FFA500'},
+  AF:{label:'Châu Phi', color:'#BA55D3'}
+};
+const COLORSCALE = [
+  {max:12, color:'#10b981'},   // xanh lá
+  {max:35, color:'#f59e0b'},   // vàng
+  {max:55, color:'#fb923c'},   // cam nhạt
+  {max:150,color:'#ef4444'},   // đỏ
+  {max:250,color:'#a855f7'},   // tím
+  {max:Infinity,color:'#8b5e34'} // nâu
+];
+function pmColor(v){
+  for(const s of COLORSCALE){ if(v <= s.max) return s.color; }
+  return '#999';
+}
+function codeToFlag(code){
+  if(!code) return '';
+  return code.toUpperCase().replace(/./g, c => String.fromCodePoint(127397 + c.charCodeAt(0)));
+}
+function fmt(v){ return (v==null || isNaN(v)) ? '—' : Number(v).toFixed(1); }
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+// ====== DOM ======
+const tableBody = document.getElementById('cityTable');
+const searchInput = document.getElementById('searchInput');
+const exportCsvBtn = document.getElementById('exportCsvBtn');
+const exportXlsxBtn = document.getElementById('exportXlsxBtn');
+const toggleChartBtn = document.getElementById('toggleChartBtn');
+const cityInput = document.getElementById('cityInput');
+const addBtn = document.getElementById('addCityBtn');
+const modalOverlay = document.getElementById('modalOverlay');
+const spinner = document.getElementById('spinner');
+
+// ====== Default 14 cities with coordinates & regions (fallback PM) ======
+let cities = [
+  {name:'Hanoi', code:'VN', region:'AS', pm:45.4,  lat:21.0285, lon:105.8542},
+  {name:'Ho Chi Minh City', code:'VN', region:'AS', pm:39.5, lat:10.8231, lon:106.6297},
+  {name:'Da Nang', code:'VN', region:'AS', pm:21.7, lat:16.0544, lon:108.2022},
+  {name:'Hai Phong', code:'VN', region:'AS', pm:30.2, lat:20.8449, lon:106.6881},
+  {name:'Delhi', code:'IN', region:'AS', pm:92.1, lat:28.6139, lon:77.2090},
+  {name:'Tokyo', code:'JP', region:'AS', pm:18.9, lat:35.6762, lon:139.6503},
+  {name:'Bangkok', code:'TH', region:'AS', pm:28.2, lat:13.7563, lon:100.5018},
+  {name:'Beijing', code:'CN', region:'AS', pm:41.8, lat:39.9042, lon:116.4074},
+  {name:'London', code:'GB', region:'EU', pm:14.5, lat:51.5074, lon:-0.1278},
+  {name:'Paris', code:'FR', region:'EU', pm:15.0, lat:48.8566, lon:2.3522},
+  {name:'New York', code:'US', region:'AM', pm:12.3, lat:40.7128, lon:-74.0060},
+  {name:'Mexico City', code:'MX', region:'AM', pm:22.7, lat:19.4326, lon:-99.1332},
+  {name:'Sydney', code:'AU', region:'OC', pm:7.1, lat:-33.8688, lon:151.2093},
+  {name:'Cairo', code:'EG', region:'AF', pm:67.3, lat:30.0444, lon:31.2357}
+];
+
+// ====== MAP (Leaflet Dark) ======
+const map = L.map('map', { zoomControl:true, scrollWheelZoom:true }).setView([20, 20], 2.2);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+  attribution: '&copy; <a href="https://carto.com/">CARTO</a> | Data: OpenAQ',
+  subdomains: 'abcd',
+  maxZoom: 19
+}).addTo(map);
+
+let markersLayer = L.layerGroup().addTo(map);
+let pulseMarker = null;
+
+// ====== CHART ======
+let chartType = 'bar';
+const ctx = document.getElementById('chart').getContext('2d');
+const chart = new Chart(ctx, {
+  type: chartType,
+  data:{
+    labels:[],
+    datasets:[
+      { label:'PM2.5 (µg/m³)', data:[], backgroundColor:[], borderColor:[], borderWidth:1 },
+      { label:'Trung bình', data:[], type:'line', borderColor:'#fff', borderWidth:2, fill:false, pointRadius:0 }
+    ]
+  },
+  options:{
+    responsive:true,
+    plugins:{ legend:{ labels:{ color:'#eee' } } },
+    scales:{ x:{ ticks:{ color:'#eee' } }, y:{ ticks:{ color:'#eee' } } }
+  }
+});
+
+// ====== RENDER FUNCTIONS ======
+function renderTable(list){
+  const term = searchInput.value.trim().toLowerCase();
+  tableBody.innerHTML = '';
+  const filtered = list.filter(c=>c.name.toLowerCase().includes(term)).sort((a,b)=> (b.pm??-Infinity) - (a.pm??-Infinity));
+  filtered.forEach((c,idx)=>{
+    const tr = document.createElement('tr');
+    tr.dataset.city = c.name;
+    tr.innerHTML = `
+      <td style="color:${REGIONS[c.region]?.color || '#888'}">${idx+1}</td>
+      <td>${codeToFlag(c.code)} ${highlightMatch(c.name, term)}</td>
+      <td>${REGIONS[c.region]?.label || '—'}</td>
+      <td>${fmt(c.pm)}</td>`;
+    tr.addEventListener('click',()=>{
+      highlightCity(c.name);
+      if(c.lat && c.lon){ map.flyTo([c.lat, c.lon], 8, {duration:0.8}); }
+    });
+    tableBody.appendChild(tr);
+  });
+  renderChart(filtered);
+}
+
+function highlightMatch(text, term){
+  if(!term) return text;
+  const re = new RegExp(`(${term})`,'ig');
+  return text.replace(re, '<span class="highlight">$1</span>');
+}
+
+function renderChart(list){
+  if(list.length===0){
+    chart.data.labels = []; chart.data.datasets[0].data = []; chart.data.datasets[1].data = [];
+    chart.update(); return;
+  }
+  const labels = list.map(c => `${codeToFlag(c.code)} ${c.name}`);
+  const data = list.map(c => c.pm);
+  const colors = list.map(c => REGIONS[c.region]?.color || '#888');
+  const avg = data.reduce((a,b)=>a+b,0)/data.length;
+
+  chart.data.labels = labels;
+  chart.data.datasets[0].data = data;
+  chart.data.datasets[0].backgroundColor = colors;
+  chart.data.datasets[0].borderColor = colors;
+  chart.data.datasets[1].data = Array(data.length).fill(avg);
+  chart.update();
+}
+
+function renderMap(list){
+  markersLayer.clearLayers();
+  if(pulseMarker){ map.removeLayer(pulseMarker); pulseMarker = null; }
+  const term = searchInput.value.trim().toLowerCase();
+  const filtered = list.filter(c=>c.name.toLowerCase().includes(term));
+  let maxCity = null;
+  filtered.forEach(c=>{
+    if(maxCity===null || (c.pm??-Infinity) > (maxCity.pm??-Infinity)) maxCity = c;
+  });
+  filtered.forEach(c=>{
+    if(!(c.lat && c.lon)) return;
+    const color = pmColor(c.pm || 0);
+    const marker = L.circleMarker([c.lat, c.lon], {
+      radius: 7, color:'#000', weight:1, fillColor: color, fillOpacity:.9
+    }).addTo(markersLayer);
+    marker.bindTooltip(`${codeToFlag(c.code)} ${c.name}<br>Khu vực: ${REGIONS[c.region]?.label || '—'}<br>PM2.5: ${fmt(c.pm)}`, {direction:'top'});
+    marker.on('click', ()=>{
+      highlightCity(c.name);
+      scrollToRow(c.name);
+    });
+  });
+  // Pulse for most polluted (visible in filter scope)
+  if(maxCity && maxCity.lat && maxCity.lon){
+    pulseMarker = L.marker([maxCity.lat, maxCity.lon], {
+      icon: L.divIcon({className:'pulse'})
+    }).addTo(map).bindTooltip(`Ô nhiễm nhất: ${maxCity.name} (${fmt(maxCity.pm)})`);
+  }
+}
+
+function highlightCity(name){
+  Array.from(tableBody.children).forEach(tr=>{
+    tr.classList.toggle('active', tr.dataset.city===name);
+  });
+}
+
+function scrollToRow(name){
+  const tr = Array.from(tableBody.children).find(r=>r.dataset.city===name);
+  if(tr){ tr.scrollIntoView({behavior:'smooth', block:'center'}); }
+}
+
+// ====== DATA PIPELINE ======
+async function fetchPM25(city, country){
+  try{
+    const url = country
+      ? `https://api.openaq.org/v2/latest?city=${encodeURIComponent(city)}&country=${country}&parameter=pm25`
+      : `https://api.openaq.org/v2/latest?city=${encodeURIComponent(city)}&parameter=pm25`;
+    const res = await fetch(url, {cache:'no-store'});
+    const d = await res.json();
+    if(d && d.results && d.results.length>0){
+      const pm = (d.results[0].measurements||[]).find(m=>m.parameter==='pm25');
+      if(pm && typeof pm.value === 'number') return pm.value;
+    }
+  }catch(e){}
+  return null;
+}
+
+async function hydrateDefaults(){
+  for(let i=0;i<cities.length;i++){
+    const v = await fetchPM25(cities[i].name, cities[i].code);
+    if(v!=null) cities[i].pm = v;
+    await sleep(40);
+  }
+}
+
+async function fetchAdditionalCities(limit=20){
+  try{
+    const res = await fetch(`https://api.openaq.org/v2/latest?parameter=pm25&limit=${limit}&sort=desc&order_by=measurements.value`, {cache:'no-store'});
+    const d = await res.json();
+    if(d && d.results){
+      const extras = [];
+      for(const r of d.results){
+        const city = r.city || r.location;
+        const country = r.country || '';
+        const coords = r.coordinates || (r.location && r.location.coordinates) || null;
+        const valueObj = (r.measurements||[]).find(m=>m.parameter==='pm25');
+        if(!city || !valueObj) continue;
+        if(cities.find(c => c.name.toLowerCase()===city.toLowerCase())) continue; // skip duplicates
+        extras.push({
+          name: city, code: country, region: guessRegion(country),
+          pm: valueObj.value, lat: coords?.latitude, lon: coords?.longitude
+        });
+      }
+      // append some with coords available
+      const withCoords = extras.filter(e => e.lat && e.lon);
+      cities = cities.concat(withCoords.slice(0, limit/2));
+    }
+  }catch(e){ /* ignore */ }
+}
+
+function guessRegion(code){
+  const EU = ['GB','FR','DE','IT','ES','NL','BE','SE','NO','FI','PL','CZ','AT','CH','PT','IE','DK','GR','RO','HU'];
+  const AM = ['US','CA','MX','BR','AR','CL','CO','PE','VE'];
+  const OC = ['AU','NZ','FJ','PG'];
+  const AF = ['EG','ZA','NG','KE','MA','DZ','TN','ET','GH'];
+  if(!code) return 'AS';
+  if(EU.includes(code)) return 'EU';
+  if(AM.includes(code)) return 'AM';
+  if(OC.includes(code)) return 'OC';
+  if(AF.includes(code)) return 'AF';
+  return 'AS';
+}
+
+// ====== INIT ======
+async function init(){
+  spinner.style.display='flex';
+  try{
+    await hydrateDefaults();
+    await fetchAdditionalCities(30);
+  } finally {
+    spinner.style.display='none';
+    renderAll();
+  }
+}
+function renderAll(){
+  renderTable(cities);
+  renderMap(cities);
+}
+init();
+
+// ====== EVENTS ======
+searchInput.addEventListener('input', ()=> renderAll());
+
+exportCsvBtn.addEventListener('click', ()=>{
+  const term = searchInput.value.trim().toLowerCase();
+  const filtered = cities.filter(c=>c.name.toLowerCase().includes(term)).sort((a,b)=> (b.pm??-Infinity) - (a.pm??-Infinity));
+  const rows = [['Rank','City','Region','PM2.5']];
+  filtered.forEach((c,idx)=> rows.push([idx+1, c.name, REGIONS[c.region]?.label || '', fmt(c.pm)]));
+  const csv = rows.map(r=>r.join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download='aqi_data.csv'; a.click(); URL.revokeObjectURL(url);
+});
+exportXlsxBtn.addEventListener('click', ()=>{
+  const term = searchInput.value.trim().toLowerCase();
+  const filtered = cities.filter(c=>c.name.toLowerCase().includes(term)).sort((a,b)=> (b.pm??-Infinity) - (a.pm??-Infinity));
+  const data = [['Rank','City','Region','PM2.5']];
+  filtered.forEach((c,idx)=> data.push([idx+1, c.name, REGIONS[c.region]?.label || '', fmt(c.pm)]));
+  const ws = XLSX.utils.aoa_to_sheet(data);
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'AQI');
+  XLSX.writeFile(wb, 'aqi_data.xlsx');
+});
+
+// Toggle chart
+toggleChartBtn.addEventListener('click', ()=>{
+  chartType = chartType==='bar' ? 'line' : 'bar';
+  chart.config.type = chartType;
+  chart.update();
+});
+
+// Add city via modal
+let pendingCityName = null;
+addBtn.addEventListener('click', ()=>{
+  const val = cityInput.value.trim();
+  if(!val) return;
+  pendingCityName = val;
+  modalOverlay.style.display='flex';
+});
+modalOverlay.addEventListener('click', (e)=>{
+  if(e.target===modalOverlay){ modalOverlay.style.display='none'; }
+});
+modalOverlay.querySelectorAll('.region').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const region = btn.dataset.region;
+    cities.push({name: pendingCityName, code:'', region, pm: Math.round((Math.random()*80+5)*10)/10});
+    cityInput.value=''; pendingCityName=null;
+    modalOverlay.style.display='none';
+    renderAll();
+  });
+});
+</script>
+
+</body>
+</html>
